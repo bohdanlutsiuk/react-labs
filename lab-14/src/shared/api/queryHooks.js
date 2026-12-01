@@ -4,6 +4,17 @@
 // Стартовий проєкт: заготовки. Кожна повертає помилку, тож сторінки цієї
 // вкладки показують «Не вдалося завантажити дані» з її повідомленням.
 
+import { useQuery } from '@tanstack/react-query'
+import {
+  daySessionsQuery,
+  movieQuery,
+  movieSessionsQuery,
+  moviesQuery,
+  sessionQuery,
+  ticketsQuery,
+} from './queries.js'
+import { useUser } from '../auth/session.js'
+
 function notWritten(section) {
   return {
     data: undefined,
@@ -15,28 +26,30 @@ function notWritten(section) {
 }
 
 export function useMovies() {
-  return notWritten('§4.6')
+  return useQuery(moviesQuery())
 }
 
-export function useMovie() {
-  return notWritten('§4.6')
+export function useMovie(movieId) {
+  return useQuery(movieQuery(movieId))
 }
 
-export function useMovieSessions() {
-  return notWritten('§4.6')
+export function useMovieSessions(movieId) {
+  return useQuery(movieSessionsQuery(movieId))
 }
 
-export function useDaySessions() {
-  return notWritten('§4.6')
+export function useDaySessions(day) {
+  return useQuery(daySessionsQuery(day))
 }
 
 export function useTickets() {
-  return notWritten('§4.6')
+  const user = useUser()
+  return useQuery(ticketsQuery(user?.email))
 }
 
-export function useBooking() {
+export function useBooking(sessionId) {
+  const session = useQuery(sessionQuery(sessionId))
   return {
-    session: notWritten('§4.6'),
+    session: session,
     book: { mutate: () => {}, isPending: false, isError: false, error: null },
   }
 }
