@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getToken } from '../auth/session.js'
-import { HttpError } from './HttpError.js'
 import { useClient } from './client.js'
 
 // Хуки даних вкладок fetch і Axios: запит в ефекті, стан — у компоненті. Що

@@ -16,16 +16,6 @@ import {
 import { useUser } from '../auth/session.js'
 import { fetchClient } from './fetchClient.js'
 
-function notWritten(section) {
-  return {
-    data: undefined,
-    isPending: false,
-    isError: true,
-    error: new Error(`Вкладку TanStack Query ще не написано (${section})`),
-    refetch: () => {},
-  }
-}
-
 export function useMovies() {
   return useQuery(moviesQuery())
 }
