@@ -18,11 +18,55 @@
 //   Запит гостя такого заголовка не має;
 // - post надсилає body як JSON із заголовком
 //   Content-Type: application/json.
+
+import { getToken } from '../auth/session.js'
+import { HttpError } from './HttpError.js'
+
+async function request(path, { method = 'GET', body, signal } = {}) {
+  const token = getToken()
+  const headers = { Accept: 'application/json' }
+
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (method === 'POST') headers['Content-Type'] = 'application/json'
+
+  let response
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      headers,
+      ...(method === 'POST' ? { body: JSON.stringify(body) } : {}),
+      signal,
+    })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw new HttpError(0, 'Сервер недоступний')
+  }
+
+  if (!response.ok) {
+    let responseBody = null
+    if (response.headers.get('Content-Type')?.includes('application/json')) {
+      try {
+        responseBody = await response.json()
+      } catch {
+        responseBody = null
+      }
+    }
+
+    throw new HttpError(
+      response.status,
+      responseBody?.message ?? `Помилка ${response.status}`,
+      responseBody,
+    )
+  }
+
+  return response.json()
+}
+
 export const fetchClient = {
-  async get() {
-    throw new Error('Not implemented: fetchClient.get')
+  get(path, { signal } = {}) {
+    return request(path, { signal })
   },
-  async post() {
-    throw new Error('Not implemented: fetchClient.post')
+  post(path, body, { signal } = {}) {
+    return request(path, { method: 'POST', body, signal })
   },
 }
